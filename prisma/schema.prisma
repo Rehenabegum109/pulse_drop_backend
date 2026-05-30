@@ -1,0 +1,49 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  password     String
+
+  reservations Reservation[]
+}
+
+model Product {
+  id           String        @id @default(cuid())
+  title        String
+  image        String
+  stock        Int
+  createdAt    DateTime      @default(now())
+
+  reservations Reservation[]
+}
+
+model Reservation {
+  id         String              @id @default(cuid())
+
+  userId     String
+  productId  String
+
+  status     ReservationStatus   @default(ACTIVE)
+
+  expiresAt  DateTime
+  createdAt  DateTime            @default(now())
+
+  user       User     @relation(fields: [userId], references: [id])
+  product    Product  @relation(fields: [productId], references: [id])
+}
+
+enum ReservationStatus {
+  ACTIVE
+  COMPLETED
+  EXPIRED
+  CANCELLED
+}
